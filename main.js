@@ -10,6 +10,14 @@ const URL_SCHEME = /^[a-z][a-z0-9+\-.]*:/i;
 // 글을 쓰는 곳이 아니라 이름·검색어를 넣는 곳. <input>은 종류와 상관없이 뺀다.
 const EXCLUDED = '.inline-title, .view-header-title, .nav-file-title, .tree-item-self, .canvas-group-label, .workspace-tab-header, .prompt, .metadata-container';
 
+// 영상 플레이어에서 누르거나 끌어 쓰는 부분. 영상 화면은 넣지 않아 그대로 잡고 카드를 옮길 수 있다.
+const PLAYER_CONTROLS = '.mx-player button, .mx-player input, .mx-player [role="slider"], .mx-player [role^="menu"]';
+
+/** 플레이어는 shadow DOM 안에 있어 event.target 대신 지나온 요소를 모두 본다. */
+function isOnPlayerControl(event) {
+  return event.composedPath().some((el) => el instanceof Element && el.matches(PLAYER_CONTROLS));
+}
+
 function deepActiveElement() {
   let el = activeDocument.activeElement;
   // 캔버스 카드 편집기는 iframe 안에 있다.
@@ -88,8 +96,6 @@ function contentEditableEditor(el) {
 module.exports = class TimestampAnywhere extends Plugin {
   onload() {
     this.app.workspace.onLayoutReady(async () => {
-      await this.enableMediaLinkPatch();
-      this.guardLinksWithoutFile();
       this.patchTimestampCommand();
       this.listenForLabelClicks(document);
       this.registerEvent(this.app.workspace.on('window-open', (_, win) => this.listenForLabelClicks(win.document)));
@@ -97,6 +103,9 @@ module.exports = class TimestampAnywhere extends Plugin {
       // 영상 카드가 하나도 없던 캔버스는 첫 카드가 저장될 때 패치한다.
       this.registerEvent(this.app.workspace.on('layout-change', () => this.patchCanvas()));
       this.registerEvent(this.app.vault.on('modify', (file) => { if (file.extension === 'canvas') this.patchCanvas(); }));
+      // 기다리는 일이 있으므로 나머지 기능을 붙인 뒤 마지막에 한다.
+      await this.enableMediaLinkPatch();
+      if (this._loaded) this.guardLinksWithoutFile();
     });
   }
 
@@ -183,6 +192,11 @@ module.exports = class TimestampAnywhere extends Plugin {
       if (!this.child || fitted.has(this.child)) return;
       fitted.add(this.child);
       void plugin.fitCardToVideo(this);
+    });
+    // 이미 만들어진 카드는 자기 함수를 묶어 두었지만, 부모 함수는 누를 때마다 찾으므로 부모 쪽을 감싼다.
+    const parent = findPrototypeWith(Object.getPrototypeOf(proto), 'onPointerdown');
+    this.wrapMethod(parent, 'onPointerdown', (original) => function (event) {
+      if (!isOnPlayerControl(event)) original.call(this, event);
     });
   }
 
