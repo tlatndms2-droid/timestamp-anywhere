@@ -1,0 +1,9 @@
+{
+  "id": "timestamp-anywhere",
+  "name": "Timestamp Anywhere",
+  "version": "0.1.0",
+  "minAppVersion": "1.8.0",
+  "description": "Media Extended의 타임스탬프 클릭과 입력을 캔버스 카드 등 글을 쓰는 모든 곳에서 쓰게 해 줍니다.",
+  "author": "tlatndms2-droid",
+  "isDesktopOnly": true
+}
