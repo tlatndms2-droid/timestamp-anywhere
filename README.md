@@ -1,6 +1,6 @@
 # Timestamp Anywhere
 
-[Media Extended](https://github.com/PKM-er/media-extended)의 타임스탬프를 캔버스 카드를 포함해 글을 쓰는 모든 곳에서 쓰게 해 주는 옵시디언 보조 플러그인입니다. Media Extended가 설치되어 켜져 있어야 합니다.
+[Media Extended](https://github.com/aidenlx/media-extended)의 타임스탬프를 캔버스 카드를 포함해 글을 쓰는 모든 곳에서 쓰게 해 주는 옵시디언 보조 플러그인입니다. Media Extended가 설치되어 켜져 있어야 합니다.
 
 ## 하는 일
 
