@@ -1,0 +1,6 @@
+/* Media Extended는 영상 폭을 400px 이상, 높이를 화면의 60% 이하로 묶는다.
+   캔버스에서는 카드 크기가 기준이므로 풀어서 카드를 꽉 채운다. */
+.canvas-node-content.mx-media-embed.mx-video-view {
+  --mx-min-video-embed-width: 0px;
+  --mx-max-embed-height: 100%;
+}
